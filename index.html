@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAiPH BAKES — Swiggy Commission &amp; GST Business Calculator</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d95d24'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fffaf5' font-family='Georgia,serif' font-weight='700' font-size='28'%3ESB%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="calculator.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-seal" aria-hidden="true">SB</div>
+          <div class="brand-text">
+            <div class="brand-kicker">SAiPH BAKES</div>
+            <h1>Swiggy Commission &amp; GST Calculator</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="rate-pill" id="headerEffectiveRate" title="Commission × (1 + GST on commission)">
+            <span class="rate-pill-dot" aria-hidden="true"></span>
+            <span>Effective Commission: <strong id="headerEffectiveRateVal">37.76%</strong></span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">
+            Reset defaults
+          </button>
+        </div>
+      </header>
+
+      <main class="calculator-grid">
+        <!-- LEFT COLUMN: INPUT SECTIONS 1 TO 5 -->
+        <section class="inputs-column" aria-label="Calculator Inputs">
+          <!-- 1. Calculation mode -->
+          <div class="card section-card">
+            <div class="section-header">
+              <span class="step-badge">1</span>
+              <div>
+                <h2>Calculation mode</h2>
+                <p class="section-sub" id="modeHelperText">
+                  Calculate the menu price needed to receive your desired amount after deductions.
+                </p>
+              </div>
+            </div>
+
+            <div class="segmented-control" role="tablist" aria-label="Calculation mode">
+              <button
+                type="button"
+                role="tab"
+                id="modeFindPriceBtn"
+                class="segment-btn is-active"
+                aria-selected="true"
+                data-mode="find-price"
+              >
+                Find Swiggy Price
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="modeFindNetBtn"
+                class="segment-btn"
+                aria-selected="false"
+                data-mode="find-net"
+              >
+                Find Net Settlement
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Product details -->
+          <div class="card section-card">
+            <div class="section-header">
+              <span class="step-badge">2</span>
+              <div>
+                <h2>Product details</h2>
+                <p class="section-sub">
+                  Name your bakery item and enter your target payout or Swiggy menu price.
+                </p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="productNameInput">Product name</label>
+              <input
+                type="text"
+                id="productNameInput"
+                placeholder="e.g., Puff, Bread, Cake, Cookie"
+                autocomplete="off"
+                maxlength="60"
+              />
+              <div class="preset-chips" aria-label="Quick product names">
+                <button type="button" class="chip" data-product="Veg Puff">Veg Puff</button>
+                <button type="button" class="chip" data-product="Milk Bread">Milk Bread</button>
+                <button type="button" class="chip" data-product="Chocolate Cake">Chocolate Cake</button>
+                <button type="button" class="chip" data-product="Butter Cookies">Butter Cookies</button>
+                <button type="button" class="chip" data-product="Croissant">Croissant</button>
+              </div>
+            </div>
+
+            <div class="field-group" id="desiredNetGroup">
+              <label for="desiredNetInput">Desired net settlement (₹)</label>
+              <div class="input-with-prefix">
+                <span class="input-affix" aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  id="desiredNetInput"
+                  value="180"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                />
+              </div>
+              <div class="preset-chips" aria-label="Quick target amounts">
+                <button type="button" class="chip chip-num" data-desired="80">₹80</button>
+                <button type="button" class="chip chip-num" data-desired="90">₹90</button>
+                <button type="button" class="chip chip-num" data-desired="100">₹100</button>
+                <button type="button" class="chip chip-num" data-desired="180">₹180</button>
+                <button type="button" class="chip chip-num" data-desired="250">₹250</button>
+              </div>
+            </div>
+
+            <div class="field-group is-hidden" id="sellingPriceGroup">
+              <label for="sellingPriceInput">Swiggy selling price (₹)</label>
+              <div class="input-with-prefix">
+                <span class="input-affix" aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  id="sellingPriceInput"
+                  value="290"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                />
+              </div>
+              <div class="preset-chips" aria-label="Quick selling prices">
+                <button type="button" class="chip chip-num" data-selling="100">₹100</button>
+                <button type="button" class="chip chip-num" data-selling="129">₹129</button>
+                <button type="button" class="chip chip-num" data-selling="149">₹149</button>
+                <button type="button" class="chip chip-num" data-selling="290">₹290</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Swiggy commission and GST -->
+          <div class="card section-card">
+            <div class="section-header">
+              <span class="step-badge">3</span>
+              <div>
+                <h2>Swiggy commission and GST</h2>
+                <p class="section-sub">
+                  GST applies to Swiggy's commission service fee, not directly on your food price.
+                </p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="commissionPctInput">Commission (%)</label>
+                <div class="input-with-suffix">
+                  <input
+                    type="number"
+                    id="commissionPctInput"
+                    value="32"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    inputmode="decimal"
+                  />
+                  <span class="input-affix" aria-hidden="true">%</span>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="gstCommissionPctInput">GST on commission (%)</label>
+                <div class="input-with-suffix">
+                  <input
+                    type="number"
+                    id="gstCommissionPctInput"
+                    value="18"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    inputmode="decimal"
+                  />
+                  <span class="input-affix" aria-hidden="true">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-callout" id="effectiveRateCallout">
+              Effective commission deduction: <strong>32% + (18% of 32%) = 37.76%</strong>
+            </div>
+          </div>
+
+          <!-- 4. Other charges -->
+          <div class="card section-card">
+            <div class="section-header">
+              <span class="step-badge">4</span>
+              <div>
+                <h2>Other charges</h2>
+                <p class="section-sub">
+                  Enter per-item charges such as applicable platform, payment or service fees. Do not include charges already covered by commission.
+                </p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field-group">
+                <label for="otherChargesInput">Other charges (₹)</label>
+                <div class="input-with-prefix">
+                  <span class="input-affix" aria-hidden="true">₹</span>
+                  <input
+                    type="number"
+                    id="otherChargesInput"
+                    value="0"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                  />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="gstOtherPctInput">GST on other charges (%)</label>
+                <div class="input-with-suffix">
+                  <input
+                    type="number"
+                    id="gstOtherPctInput"
+                    value="18"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    inputmode="decimal"
+                  />
+                  <span class="input-affix" aria-hidden="true">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Product cost & rounding -->
+          <div class="card section-card">
+            <div class="section-header">
+              <span class="step-badge">5</span>
+              <div>
+                <h2>Product cost &amp; rounding</h2>
+                <p class="section-sub">
+                  Add your ingredient &amp; packaging cost to compute true per-item profit.
+                </p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="manufacturingCostInput">Manufacturing cost per item (₹)</label>
+              <div class="input-with-prefix">
+                <span class="input-affix" aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  id="manufacturingCostInput"
+                  value="0"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                />
+              </div>
+            </div>
+
+            <div class="field-group" id="roundingFieldGroup">
+              <div class="label-row">
+                <label>Menu price rounding</label>
+                <span class="label-hint" id="roundingDisabledHint"></span>
+              </div>
+              <div class="rounding-grid" role="radiogroup" aria-label="Menu price rounding">
+                <label class="radio-card is-selected">
+                  <input
+                    type="radio"
+                    name="roundingMode"
+                    value="round-up-1"
+                    checked
+                  />
+                  <span class="radio-title">Round up to ₹1</span>
+                  <span class="radio-desc">Next whole rupee</span>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="roundingMode" value="exact" />
+                  <span class="radio-title">Exact price</span>
+                  <span class="radio-desc">Nearest paisa</span>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="roundingMode" value="round-up-5" />
+                  <span class="radio-title">Round up to ₹5</span>
+                  <span class="radio-desc">Clean ₹5 step</span>
+                </label>
+
+                <label class="radio-card">
+                  <input type="radio" name="roundingMode" value="ending-9" />
+                  <span class="radio-title">Swiggy _9 ending</span>
+                  <span class="radio-desc">e.g. ₹129, ₹149</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: SECTION 6 CALCULATION RESULTS -->
+        <aside class="results-column" aria-label="Calculation Results">
+          <div class="card results-card sticky-panel">
+            <div class="results-top-bar">
+              <div class="section-header compact">
+                <span class="step-badge step-badge-accent">6</span>
+                <div>
+                  <h2>Calculation results</h2>
+                </div>
+              </div>
+              <span class="status-badge status-success" id="statusBadge">Target achieved</span>
+            </div>
+
+            <div class="error-banner is-hidden" id="errorBanner" role="alert"></div>
+
+            <div id="resultsBody">
+              <!-- Hero Metric -->
+              <div class="hero-result">
+                <div class="hero-label" id="heroLabel">Recommended Swiggy selling price</div>
+                <div class="hero-value" id="heroValue">₹290.00</div>
+                <div class="hero-sub" id="heroSub">
+                  Required price to achieve your target (exact: ₹289.20)
+                </div>
+
+                <div class="hero-actions">
+                  <button type="button" class="btn btn-primary" id="addToMenuBtn">
+                    + Add to Menu Sheet
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="copySummaryBtn">
+                    Copy summary
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Rounding Comparison (Find Price Mode) -->
+              <div class="rounding-compare" id="roundingCompareBox">
+                <div class="compare-label">Quick compare rounding options:</div>
+                <div class="compare-chips" id="compareChips"></div>
+              </div>
+
+              <!-- Proportional Revenue Bar -->
+              <div class="split-bar-section">
+                <div class="split-bar-header">
+                  <span>Where every ₹100 on Swiggy goes</span>
+                  <span class="split-bar-pct" id="takeHomePctLabel">62.24% net</span>
+                </div>
+                <div class="split-bar" aria-hidden="true">
+                  <div class="bar-seg seg-profit" id="barProfit"></div>
+                  <div class="bar-seg seg-cost" id="barCost"></div>
+                  <div class="bar-seg seg-comm" id="barComm"></div>
+                  <div class="bar-seg seg-gst" id="barGst"></div>
+                  <div class="bar-seg seg-other" id="barOther"></div>
+                </div>
+                <div class="split-legend">
+                  <span class="legend-item"><i class="dot seg-profit"></i>Profit</span>
+                  <span class="legend-item"><i class="dot seg-cost"></i>Mfg Cost</span>
+                  <span class="legend-item"><i class="dot seg-comm"></i>Commission</span>
+                  <span class="legend-item"><i class="dot seg-gst"></i>GST</span>
+                  <span class="legend-item"><i class="dot seg-other"></i>Other</span>
+                </div>
+              </div>
+
+              <!-- Invoice Breakdown Ledger -->
+              <div class="ledger">
+                <div class="ledger-row">
+                  <span>Selling price</span>
+                  <strong class="num" id="resSellingPrice">₹290.00</strong>
+                </div>
+                <div class="ledger-row ledger-deduct">
+                  <span id="resCommissionLabel">Swiggy commission (32%)</span>
+                  <span class="num" id="resCommission">−₹92.80</span>
+                </div>
+                <div class="ledger-row ledger-deduct">
+                  <span id="resGstCommLabel">GST on commission (18%)</span>
+                  <span class="num" id="resGstComm">−₹16.70</span>
+                </div>
+                <div class="ledger-row ledger-deduct">
+                  <span>Other charges</span>
+                  <span class="num" id="resOther">−₹0.00</span>
+                </div>
+                <div class="ledger-row ledger-deduct">
+                  <span id="resGstOtherLabel">GST on other charges (18%)</span>
+                  <span class="num" id="resGstOther">−₹0.00</span>
+                </div>
+                <div class="ledger-row ledger-subtotal">
+                  <span>Total deductions</span>
+                  <strong class="num text-deduct" id="resTotalDeductions">₹109.50</strong>
+                </div>
+                <div class="ledger-row ledger-highlight">
+                  <div>
+                    <strong>Net settlement</strong>
+                    <small>Amount after the entered deductions</small>
+                  </div>
+                  <strong class="num text-net" id="resNetSettlement">₹180.50</strong>
+                </div>
+              </div>
+
+              <!-- Profitability Block -->
+              <div class="profit-panel">
+                <div class="profit-row">
+                  <span>Manufacturing cost</span>
+                  <span class="num" id="resMfgCost">₹0.00</span>
+                </div>
+                <div class="profit-row profit-main">
+                  <span>Estimated profit per item</span>
+                  <strong class="num" id="resProfit">₹180.50</strong>
+                </div>
+                <div class="profit-row">
+                  <span>Profit margin on Swiggy price</span>
+                  <strong class="num" id="resMarginPct">62.24%</strong>
+                </div>
+                <div class="profit-row is-hidden" id="roiRow">
+                  <span>Return on manufacturing cost</span>
+                  <strong class="num" id="resRoiPct">0.00%</strong>
+                </div>
+              </div>
+
+              <!-- Transparent Formula Block -->
+              <details class="formula-details">
+                <summary>View exact formula &amp; live math</summary>
+                <div class="formula-body" id="formulaBody"></div>
+              </details>
+
+              <!-- Important Accounting Note -->
+              <div class="accounting-note">
+                <strong>Important accounting note:</strong> The calculator treats the entered
+                commission and other charges as pre-GST amounts and applies the entered GST rates.
+                Actual Swiggy invoices may have separate charge categories, adjustments and tax
+                treatment. GST input-tax credit, if eligible, should be handled separately in your
+                accounts. Profit here is before other operating expenses and income tax.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- MENU PRICING SHEET -->
+      <section class="card menu-sheet-section" aria-label="SAiPH BAKES Menu Pricing Sheet">
+        <div class="menu-sheet-header">
+          <div>
+            <h2>SAiPH BAKES Menu Pricing Sheet <span class="count-pill" id="menuCountPill">0 items</span></h2>
+            <p class="section-sub">
+              Build a reusable Swiggy menu price sheet for puffs, cakes, breads, cookies, and more. Saved automatically in your browser.
+            </p>
+          </div>
+          <div class="menu-sheet-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="loadSampleBtn">
+              Load sample bakery items
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="recalcAllBtn">
+              Apply current fees to all
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">
+              Export CSV
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="printSheetBtn">
+              Print
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm text-danger" id="clearMenuBtn">
+              Clear all
+            </button>
+          </div>
+        </div>
+
+        <div class="empty-menu" id="emptyMenuState">
+          <p>
+            No items added yet. Configure a product above and click
+            <strong>+ Add to Menu Sheet</strong>, or click
+            <strong>Load sample bakery items</strong> to preview Puff, Bread, Cake, and Cookie pricing.
+          </p>
+        </div>
+
+        <div class="table-wrap is-hidden" id="menuTableWrap">
+          <table class="menu-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Mode / Input</th>
+                <th class="num">Swiggy Price</th>
+                <th class="num">Comm + GST</th>
+                <th class="num">Other + GST</th>
+                <th class="num">Net Settlement</th>
+                <th class="num">Mfg Cost</th>
+                <th class="num">Est. Profit</th>
+                <th class="num">Margin</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="menuTableBody"></tbody>
+            <tfoot id="menuTableFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
